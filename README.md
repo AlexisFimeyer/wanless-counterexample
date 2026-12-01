@@ -84,4 +84,4 @@ The matrix file has SHA-256 checksum (including the final newline)
 
 ## Note
 
-This result was found with the help of Mistral Large 4 (Mistral AI).
+This result was found with the help of Mistral Large 4 (Mistral AI) inside of VibeCLI.
