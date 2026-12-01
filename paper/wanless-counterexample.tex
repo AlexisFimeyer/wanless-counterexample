@@ -1,0 +1,445 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage[scaled=0.95]{sourceserifpro}
+\usepackage{newtxmath}
+\usepackage[letterpaper,top=0.72in,bottom=0.74in,left=0.73in,right=0.73in]{geometry}
+\setlength{\columnsep}{0.30in}
+\usepackage{graphicx,booktabs,microtype,flushend,tikz}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{titlesec}
+\usepackage[colorlinks,linkcolor=MidnightBlue,citecolor=MidnightBlue,
+  urlcolor=MidnightBlue,pdfauthor={A.H.P.A Fimeyer},
+  pdftitle={An explicit counterexample to Wanless's conjecture on Hadamard permanents}]{hyperref}
+\urlstyle{same}
+\setlength{\bibsep}{3pt}
+\setlength{\emergencystretch}{1em}
+\setlength{\textfloatsep}{11pt plus 3pt minus 2pt}
+\setlength{\dbltextfloatsep}{12pt plus 3pt minus 2pt}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\per}{per}
+\DeclareMathOperator{\homc}{hom}
+\newcommand{\vTwo}{\nu_2}
+\newcommand{\sTwo}{s_2}
+\newcommand{\F}{\mathbb F}
+\newcommand{\AuthorBlock}{\vspace{7pt}{\large A.H.P.A Fimeyer\par}{\vspace{4pt}\small 2 December 2026\par}}
+\titleformat{\section}{\fontseries{sb}\selectfont\Large}{\thesection}{1em}{}
+\titleformat{\subsection}{\fontseries{sb}\selectfont\large}{\thesubsection}{1em}{}
+
+\begin{document}
+\twocolumn[{
+  \centering
+  {\LARGE\bfseries An explicit counterexample to Wanless's\\[2pt]
+  conjecture on Hadamard permanents\par}
+  \AuthorBlock
+  \vspace{10pt}
+  \begin{minipage}{0.91\textwidth}
+  \small
+  \textbf{Abstract.}
+  Wanless conjectured that the permanent of every real Hadamard matrix of
+  order $n\ge4$ has exact $2$-adic valuation $\vTwo(n!)=n-\sTwo(n)$. We exhibit
+  an explicit normalized Hadamard matrix $H_*$ of order $512$ with
+  $\per H_*\equiv0\pmod{2^{512}}$, so its permanent has valuation at least
+  $512>511=\vTwo(512!)$ and the conjecture is false. The proof is
+  computer-assisted: a universal congruence
+  $\per H\equiv2^{511}(1+X(H)+Y(H))\pmod{2^{512}}$ for every normalized
+  order-$512$ Hadamard matrix, where $X$ counts all-one $3\times3$
+  submatrices and $Y$ counts crown subgraphs of the binary core, together
+  with a verified parity computation giving $X(H_*)$ even and $Y(H_*)$ odd.
+  All code, raw certificate tables and the matrix are public. The exact
+  permanent of $H_*$ is unknown, so Wang's nonvanishing question remains
+  open. The result is supplied for independent review and is not yet peer
+  reviewed.
+  \par\smallskip
+  \textbf{Keywords.} Hadamard matrix, permanent, $2$-adic valuation,
+  Wanless conjecture, computer-assisted proof.
+  \end{minipage}
+  \par\vspace{17pt}
+}]
+\thispagestyle{plain}
+
+\section{Introduction}
+
+A real Hadamard matrix of order $n$ is a matrix $H\in\{-1,1\}^{n\times n}$
+with $HH^{\mathsf T}=nI$; its permanent is
+$\per H=\sum_{\sigma\in S_n}\prod_{i=1}^n H_{i,\sigma(i)}$. For $n>2$,
+orthogonality forces $4\mid n$, and the order-two matrix has permanent zero.
+Wang asked whether a Hadamard matrix of order $n>2$ can have zero permanent
+\citep{wang,minc}. Wanless proposed the stronger exact-valuation statement
+\citep{wanless}:
+\begin{conjecture}[Wanless]
+For every real Hadamard matrix of order $n\ge4$,
+\(\vTwo(\per H)=\vTwo(n!)=n-\sTwo(n)\), where $\sTwo(r)$ is the number of
+ones in the binary expansion of $r$ and $\vTwo(0)=+\infty$.
+\end{conjecture}
+Wanless verified the conjecture through order $28$; Chabaud proved it for
+Sylvester matrices \citep{chabaud}. Lavi's online research catalogue reports
+proofs through order $508$ and for certain infinite families, and still lists
+the general question as open \citep{lavi}; those earlier proofs have not been
+independently audited here.
+
+\begin{theorem}[Computer-assisted counterexample]\label{thm:main}
+The explicit Hadamard matrix $H_*$ of order $512$ stored in
+\texttt{code/hadamard512\_binary.txt} satisfies
+$\per H_*\equiv0\pmod{2^{512}}$. Hence $\vTwo(\per H_*)\ge512\neq511=
+\vTwo(512!)$, and Wanless's conjecture is false, subject to independent review
+of the finite certificate.
+\end{theorem}
+
+The proof has two parts. First, a universal congruence (Theorem~\ref{thm:512}):
+for \emph{every} normalized Hadamard matrix $H$ of order $512$,
+$\per H\equiv2^{511}(1+X(H)+Y(H))\pmod{2^{512}}$, where $X$ counts all-one
+$3\times3$ submatrices and $Y$ counts crown subgraphs of the normalized binary
+core. Second, a parity computation on the explicit matrix gives $X(H_*)$ even
+and $Y(H_*)$ odd. The congruence rests on an exact finite enumeration: after a
+selected-cycle expansion, only $30$ block-size patterns can contribute modulo
+$2^{512}$; two independently implemented enumerators reduce them to a table of
+$12$ bipartite graphs, and an exact graph reduction using the Hadamard
+identities yields the closed form. All code, raw tables and the matrix are
+public (Section~\ref{sec:repro}).
+
+\begin{remark}[What this does not establish]
+The exact permanent of $H_*$ has not been computed: the certificate is
+consistent both with $\per H_*=0$ and with a nonzero integer multiple of
+$2^{512}$. Wang's nonvanishing question therefore remains open. The result
+also does not establish the minimal order at which Wanless's conjecture fails;
+Lavi's catalogue reports the valuation equality for all orders through $508$,
+which is consistent with the present result.
+\end{remark}
+
+\section{The universal order-$512$ congruence}\label{sec:congruence}
+
+\subsection{Selected-cycle expansion}
+Row and column permutations preserve the permanent and sign changes preserve
+its valuation, so we normalize $H$ to have first row and column all $+1$.
+Write $B=(J-H)/2\in\{0,1\}^{512\times512}$ and let $C$ be the $511\times511$
+binary core obtained by deleting the first row and column of $B$. Put
+$U=\{2,\dots,512\}$ and
+\[
+ q(T)=\sum_{j=1}^{512}\prod_{i\in T}B_{ij}\qquad(T\subseteq U).
+\]
+Orthogonality gives the exact values $q(\varnothing)=512$, $q(\{i\})=256$ and
+$q(\{i,j\})=128$ for $i\neq j$.
+
+\begin{lemma}[Selected-cycle expansion]\label{lem:pb}
+\[
+ \per H=\sum_{b=0}^{511}(-1)^bP_b(H),
+\]
+where $P_0=512!$ and, writing $t_i=|T_i|$ and $t=\sum_i t_i$,
+\[
+ P_b(H)=\sum_{\{T_1,\dots,T_b\}}(512-t)!\prod_{i=1}^b
+ 2^{t_i}(t_i-1)!\,q(T_i),
+\]
+the sum over unordered families of disjoint nonempty subsets of $U$.
+\end{lemma}
+\begin{proof}
+Expand $\per(J-2B)$ according to the rows in which the $-2B$ entry is used.
+A selected row set $T$ contributes $(-2)^{|T|}(512-|T|)!$ times the sum over
+injective column assignments on $T$; inclusion--exclusion over equal column
+indices gives the partition M\"obius weights
+$(-1)^{|S|-1}(|S|-1)!\,q(S)$. The sign of a partition with $b$ blocks is
+$(-1)^b$ after multiplication by $(-2)^{|T|}$. Summing over $T$ proves the
+formula.
+\end{proof}
+
+\begin{lemma}[Universal cancellation of $b\le2$]\label{lem:p12}
+For every normalized Hadamard matrix of order $512$, both $P_1(H)/512!$ and
+$P_2(H)/512!$ are even $2$-adic integers.
+\end{lemma}
+\begin{proof}
+With $k=256$ and $R_t=2^t(k)_t/(512)_t$,
+\[
+ R_t=\frac{\prod_{i=\lceil t/2\rceil}^{t-1}(512-2i)}
+        {\prod_{i<t,\ i\ \mathrm{odd}}(512-i)},
+ \qquad
+ \vTwo(R_t)\ge\lfloor t/2\rfloor+\vTwo(\lfloor t/2\rfloor!).
+\]
+Expanding the $q$-factors over the columns (one nonfirst column negative-set
+has size $k$; two distinct ones meet in $k/2$ rows) gives
+\begin{align*}
+ \frac{P_1}{512!}&=511\sum_{t=1}^{k}\frac{R_t}{t},\\
+ \frac{P_2}{512!}&=511^2\sum_{t=2}^{k}\frac{R_t\mathcal H_{t-1}}{t}\\
+ &\quad+\frac{511\cdot510}{2}\sum_{j}\sum_{a,b}U_{j,a,b},
+\end{align*}
+where the last sum runs over $j\ge1$ and $a,b\ge j$.
+where $\mathcal H_m=\sum_{i\le m}1/i$ and
+\[
+ U_{j,a,b}=\frac{(a-1)!(b-1)!}{(a-j)!(b-j)!}\,
+ \frac{2^{a+b}\binom{128}{j}(256-j)_{a+b-2j}}{(512)_{a+b}}.
+\]
+In the first sum of $P_1/512!$ only $t=1,2$ are odd, so $P_1/512!$ is even.
+In $P_2/512!$, using $\vTwo(\mathcal H_{t-1})\ge-\lfloor\log_2(t-1)\rfloor$,
+the first sum is congruent to $1+\mathbf 1_{8\mid 512}\equiv0\pmod2$ and in the
+second only $j=1,2$ with $a=b=j$ survive, contributing the same parity; both
+prefactors are odd. Hence $P_2/512!$ is even as well.
+\end{proof}
+
+\subsection{The $30$ surviving block patterns}
+For $b\ge3$ and a multiset $\mathbf t=(t_1,\dots,t_b)$ of block sizes, the
+total contribution is $(-1)^b$ times
+\[
+ 2^t(512-t)!\prod(t_i-1)!\,Q_{\mathbf t}(H),
+\]
+\[
+ Q_{\mathbf t}(H)=\sum_{\{T_1,\dots,T_b\}}\prod_i q(T_i).
+\]
+Using $\sTwo(512-t)=9-\sTwo(t-1)$, the prefactor has valuation $503+D$ with
+\[
+ D=\sTwo(t-1)+\sum_i\vTwo((t_i-1)!).
+\]
+If some $t_i\in\{1,2\}$, the exact values $q(T_i)=256,128$ supply $9-t_i$
+extra powers of two, making the valuation at least $512$. Otherwise all
+$t_i\ge3$, and $D<9$ forces $t\le28$ and $b\le7$. An exhaustive integer check
+yields exactly $30$ patterns:
+{\scriptsize\begin{verbatim}
+from itertools import combinations_with_replacement
+def vf(u): return u - u.bit_count()    # v_2(u!)
+cases = [t for b in range(3, 8)
+         for t in combinations_with_replacement(
+             range(3, 29), b)
+         if sum(t) <= 28 and (sum(t)-1).bit_count()
+             + sum(vf(u-1) for u in t) < 9]
+assert len(cases) == 30  # 11+10+6+3 (b=3,4,5,6)
+\end{verbatim}}
+Modulo $2^{512}$, only these $30$ patterns contribute.
+
+\subsection{Colored partitions and graph homomorphisms}
+Let $\homc(G)$ count side-preserving homomorphisms of a finite bipartite graph
+$G$ into $C$. For fixed $\mathbf t$, introduce $t_i$ labeled slots of color
+$i$ and partition all $t$ slots. A block of the partition becomes a left
+vertex, joined to every color appearing in it; the $b$ colors are the right
+vertices. With $G_\pi$ the resulting graph, $m_u$ the multiplicity of the
+size $u$ among the $t_i$, and
+\[
+ d_{\mathbf t}=\prod_i t_i!\prod_u m_u!,\qquad
+ \mu(\pi)=\prod_{S\in\pi}(-1)^{|S|-1}(|S|-1)!,
+\]
+inclusion--exclusion over equal row assignments gives
+\begin{equation}\label{eq:colored}
+ d_{\mathbf t}Q_{\mathbf t}(H)=\sum_{\pi}\mu(\pi)\homc(G_\pi).
+\end{equation}
+Each pattern is evaluated modulo $2^M$ with
+$M=9-D+\vTwo(d_{\mathbf t})\le19$. The Hadamard identities
+$CC^{\mathsf T}=C^{\mathsf T}C=128(I+J)$ give exact reductions: deleting a
+degree-one vertex contributes a factor $256$; a degree-two vertex with
+distinct neighbors $a,b$ contributes $128$ times the sum of the graph with
+that vertex deleted and the graph with it deleted and $a,b$ identified; an
+isolated vertex contributes $511$.
+
+Two independently implemented enumerators (the two C++ programs listed in
+Section~\ref{sec:repro}) produce identical raw tables
+(\texttt{code/certificate/primary} and
+\texttt{code/certificate/independent}, $30$ files each). Encoding a graph as $(b;r_1,\dots,r_a)$, where the $r_i$ are
+$b$-bit masks of the left-vertex neighborhoods, canonically up to
+right-vertex permutations, the common reduced table is:
+\begin{center}\small
+\begin{tabular}{rlr}\toprule
+$b$ & sorted row masks & coeff.\ mod $16$\\\midrule
+3 & 7,7,7,7 & 14\\
+4 & 7,11,13,14 & 13\\
+4 & 7,11,13,15 & 8\\
+4 & 7,11,15,15 & 12\\
+4 & 15,15,15,15 & 14\\
+5 & 7,7,11,19,28,28 & 8\\
+5 & 7,7,25,25,30 & 10\\
+5 & 7,7,25,25,30,30 & 8\\
+5 & 7,7,25,26,28 & 4\\
+5 & 7,7,25,26,29 & 8\\
+5 & 7,11,21,25,30 & 4\\
+5 & 7,11,21,26,28 & 8\\\bottomrule
+\end{tabular}
+\end{center}
+Scaling: the raw common modulus is $2^{19}$; the twelve coefficients share a
+factor $2^{15}$, so the displayed modulus is $16$ and the combined prefactor
+is $2^{508}$. No approximation is taken anywhere.
+
+\subsection{Final graph reduction and the congruence}
+Let $I(G)$ count injective side-preserving homomorphisms into $C$. For
+partitions $P,Q$ of the two sides, inclusion--exclusion over identified
+vertices gives
+\[
+ I(G)=\sum_{P,Q}\mu(P)\mu(Q)\homc(G/(P,Q)).
+\]
+The side-preserving automorphism group acts freely on injective maps, so its
+order $\alpha(G)$ divides $I(G)$. After the low-degree reductions, discarding
+every $cI(G)$ with $16\mid c\,\alpha(G)$, the table reduces to
+\[
+ \sum_G c_G\homc(G)\equiv 5I(\mathrm{crown}_4)+10I(K_{3,3})\pmod{16},
+\]
+where $\mathrm{crown}_4=(4;7,11,13,14)$ is the crown graph of
+Figure~\ref{fig:crown} and $K_{3,3}=(3;7,7,7)$. Since
+$I(\mathrm{crown}_4)=24Y$ and $I(K_{3,3})=36X$, this is
+$8(X+Y)\pmod{16}$.
+
+\begin{theorem}[Universal order-$512$ congruence]\label{thm:512}
+For every normalized Hadamard matrix $H$ of order $512$, with $X(H)$ the
+number of all-one $3\times3$ submatrices of the binary core $C$ and $Y(H)$
+the number of (not necessarily induced) subgraphs of $C$ isomorphic to the
+crown $K_{4,4}$ minus a perfect matching, counted modulo side-preserving
+graph automorphisms,
+\[
+ \boxed{\per H\equiv2^{511}\bigl(1+X(H)+Y(H)\bigr)\pmod{2^{512}}.}
+\]
+\end{theorem}
+\begin{proof}
+The $b\ge3$ terms contribute $2^{508}\cdot8(X+Y)=2^{511}(X+Y)$ modulo
+$2^{512}$. By Lemma~\ref{lem:p12}, the $b\le2$ terms contribute
+$512!\equiv2^{511}\pmod{2^{512}}$ (Legendre's formula gives $\vTwo(512!)=511$
+with odd cofactor).
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.0,
+  every node/.style={circle,draw,fill=white,inner sep=0pt,minimum size=13pt}]
+  \node (L1) at (0, 1.5) {$u_1$}; \node (L2) at (0, 0.5) {$u_2$};
+  \node (L3) at (0,-0.5) {$u_3$}; \node (L4) at (0,-1.5) {$u_4$};
+  \node (R1) at (2.4, 1.5) {$v_1$}; \node (R2) at (2.4, 0.5) {$v_2$};
+  \node (R3) at (2.4,-0.5) {$v_3$}; \node (R4) at (2.4,-1.5) {$v_4$};
+  \draw (L1)--(R2); \draw (L1)--(R3); \draw (L1)--(R4);
+  \draw (L2)--(R1); \draw (L2)--(R3); \draw (L2)--(R4);
+  \draw (L3)--(R1); \draw (L3)--(R2); \draw (L3)--(R4);
+  \draw (L4)--(R1); \draw (L4)--(R2); \draw (L4)--(R3);
+\end{tikzpicture}
+\caption{The crown graph $\mathrm{crown}_4$: $K_{4,4}$ minus the perfect
+matching $u_iv_i$. The statistic $Y(H)$ counts its (non-induced) copies in the
+binary core $C$.}\label{fig:crown}
+\end{figure}
+
+\section{The explicit counterexample}\label{sec:counterexample}
+
+\subsection{The matrix}
+The file \texttt{code/hadamard512\_binary.txt} contains an explicit
+$512\times512$ binary matrix $B_*$, one row per line; replace $1$ by $-1$ and
+$0$ by $+1$ to obtain $H_*=J-2B_*$. Its SHA-256 checksum (including the final
+newline; split here over two lines) is
+\begin{center}\scriptsize\ttfamily
+ebacc25881506ae65f437f6af2df0fd02\\
+6fc70f3002e74235fd230eadbc05d3f
+\end{center}
+The generator \texttt{code/seeded\_switch.cpp} builds the matrix from the
+Sylvester matrix of order $512$ by $50$ seeded closed-quadruple switches with
+occasional transposition; the explicit file makes verification independent of
+the random generator. Figure~\ref{fig:matrix} shows the top-left
+$64\times64$ block of the core $C_*$.
+
+Two independent programs check all $\binom{512}{2}=130816$ pairwise row
+distances, each exactly $256$, and the zero first row and column, so
+$H_*H_*^{\mathsf T}=512I$ exactly (Python in \texttt{verify\_checkpoint.py};
+C++ bitsets in \texttt{verify\_matrix.cpp}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\columnwidth]{fig-matrix.pdf}
+\caption{Top-left $64\times64$ block of the binary core $C_*$ of the
+counterexample (black $=-1$ entry of $H_*$). The full $511\times511$ core is
+in \texttt{code/hadamard512\_binary.txt}.}\label{fig:matrix}
+\end{figure}
+
+\subsection{Parity of $X$ and $Y$}
+For a row triple $i,j,k$ let $q_{ijk}$ be its common-one count, and for a
+row quartet let $q_{ijkl}$ be the analogous count. By Lucas's theorem
+$\binom q3$ is odd exactly when $q\equiv3\pmod4$, hence
+\[
+ X(H)\equiv\sum_{i<j<k}\binom{q_{ijk}}3\pmod2.
+\]
+For a fixed row quartet, let $a_1,a_2,a_3,a_4$ be the parities of its four
+constituent triple counts and $d=q_{ijkl}\bmod2$. The four right vertices of
+a crown copy must receive distinct columns, the $r$-th column lying in the
+triple that omits the $r$-th row. Inclusion--exclusion over column collisions
+keeps, modulo two, only singleton and pair blocks (larger blocks have even
+M\"obius weight), and every intersection of two or more of the four triples is
+the full quartet; there are six single pairings and three double pairings, so
+the parity of the number of injective column assignments is
+\begin{equation}\label{eq:crownparity}
+ a_1a_2a_3a_4+d\Bigl(1+\sum_{r<s}a_ra_s\Bigr)\quad\text{in }\F_2.
+\end{equation}
+Summed over unordered quartets this equals $Y(H)\bmod2$.
+
+The verifier evaluates the aggregated sums by an independent bitset
+algorithm. With $A_{ij}=\{k:q_{ijk}\text{ odd}\}$, $R_i$ the one-set of row
+$i$ and $C_x$ the one-set of column $x$,
+\[
+ S_1=\sum_{\substack{i<j<k\\ k\in A_{ij}}}
+   \bigl|A_{ij}\cap A_{ik}\cap A_{jk}\cap\{k{+}1,\dots,511\}\bigr|\bmod2,
+\]
+\[
+ S_2=\sum_{i<j}\sum_{x\in R_i\cap R_j}
+    \binom{|A_{ij}\cap C_x|}2\bmod2,
+\]
+\[
+ S_3=\sum_x\binom{|C_x|}4\bmod2,
+\]
+and $Y=S_1+S_2+S_3\bmod2$. The same computation is run on the transpose. The
+observed outputs are:
+\begin{center}\small
+\begin{tabular}{lccccc}\toprule
+Matrix & $X\bmod2$ & $Y\bmod2$ & $S_1$ & $S_2$ & $S_3$\\\midrule
+$H_*$ & 0 & 1 & 1 & 0 & 0\\
+$H_*^{\mathsf T}$ & 0 & 1 & 1 & 0 & 0\\\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Substitute the verified parities $X(H_*)=0$ and $Y(H_*)=1\pmod2$ into
+Theorem~\ref{thm:512}: the coefficient $1+X+Y$ is even, so
+$\per H_*\equiv0\pmod{2^{512}}$.
+\end{proof}
+
+\section{Reproducing the certificate}\label{sec:repro}
+
+The public repository contains:
+{\scriptsize\begin{verbatim}
+wanless-counterexample/
+  paper/     this paper (TeX source, PDF, figures)
+  code/
+    hadamard512_binary.txt    matrix B_* (the example)
+    verify_checkpoint.py      main verifier
+    hadamard512_reduce.py     exact graph reducer
+    hadamard512_graph_search.cpp  enumerator 1
+    hadamard512_independent.cpp   enumerator 2
+    verify_matrix.cpp         bitset matrix verifier
+    seeded_switch.cpp         generator of H_*
+    certificate/primary/      30 raw case tables (1)
+    certificate/independent/  30 raw case tables (2)
+    verification_output.txt   recorded full run
+  SHA256SUMS
+\end{verbatim}}
+With Python $\ge3.10$ and a C++17 compiler (\texttt{g++} by default, override
+with \texttt{CXX}):
+{\scriptsize\begin{verbatim}
+sha256sum -c SHA256SUMS
+python3 code/verify_checkpoint.py
+python3 code/verify_checkpoint.py --regenerate
+\end{verbatim}}
+The last line of the output is
+\texttt{Verified: per(H*) = 0 modulo $2^{512}$. The exact permanent is not
+computed.} All arithmetic is exact integer arithmetic: no floating-point
+estimates, no sampling of Hadamard matrices for the universal congruence, and
+no exponential-time permanent computation are used. The result is
+computer-assisted rather than a hand proof, and has not undergone independent
+peer review or formal verification.
+
+\begin{thebibliography}{9}
+\bibitem{wang} E. T. H. Wang, On permanents of $(1,-1)$-matrices, \emph{Israel
+Journal of Mathematics} 18 (1974), 353--361.
+\href{https://doi.org/10.1007/BF02760844}{doi:10.1007/BF02760844}.
+\bibitem{minc} H. Minc, \emph{Permanents}, Encyclopedia of Mathematics and its
+Applications, vol.~6, Addison-Wesley, 1978.
+\bibitem{wanless} I. M. Wanless, Permanents of matrices of signed ones,
+\emph{Linear and Multilinear Algebra} 53 (2005), 427--433.
+\href{https://doi.org/10.1080/03081080500093990}{doi:10.1080/03081080500093990}.
+\bibitem{chabaud} U. Chabaud, On the permanent of Sylvester-Hadamard
+matrices, preprint, 2018. \href{https://arxiv.org/abs/1802.08001}{arXiv:1802.08001}.
+\bibitem{lavi} Y. Lavi, Problem 5: Vanishing Hadamard permanents, online
+research catalogue, accessed 2 December 2026.
+\url{https://yair-lavi.com/mincs-list/problem-5/}.
+\end{thebibliography}
+\end{document}
