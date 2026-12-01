@@ -1,0 +1,9 @@
+primary: 30 cases; identical 12-core table; final residues 5 inj(crown)+10 inj(K3,3) modulo 16.
+independent: 30 cases; identical 12-core table; final residues 5 inj(crown)+10 inj(K3,3) modulo 16.
+Python exact orthogonality and SHA-256 verified.
+Verified: all 130816 distinct row pairs at Hamming distance 256.
+H: X mod 2 = 0, Y mod 2 = 1 (S1,S2,S3 = 1,0,0)
+H transpose: X mod 2 = 0, Y mod 2 = 1 (S1,S2,S3 = 1,0,0)
+primary_regenerated: 30 cases; identical 12-core table; final residues 5 inj(crown)+10 inj(K3,3) modulo 16.
+independent_regenerated: 30 cases; identical 12-core table; final residues 5 inj(crown)+10 inj(K3,3) modulo 16.
+Verified: per(H*) = 0 modulo 2^512. The exact permanent is not computed.
