@@ -81,3 +81,7 @@ The matrix file has SHA-256 checksum (including the final newline)
   arXiv:1802.08001
 * Y. Lavi, Problem 5: Vanishing Hadamard permanents,
   https://yair-lavi.com/mincs-list/problem-5/
+
+## Note
+
+This result was found with the help of Mistral Large 4 (Mistral AI).
