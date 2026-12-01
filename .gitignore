@@ -6,3 +6,4 @@
 *.out
 *.synctex.gz
 page*.png
+__pycache__/
