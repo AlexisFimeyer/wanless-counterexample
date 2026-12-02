@@ -69,6 +69,10 @@ The matrix file has SHA-256 checksum (including the final newline)
 
     ebacc25881506ae65f437f6af2df0fd026fc70f3002e74235fd230eadbc05d3f
 
+## Published Paper
+
+https://zenodo.org/records/24733916
+
 ## References
 
 * E. T. H. Wang, On permanents of (1,-1)-matrices, Israel J. Math. 18
